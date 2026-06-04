@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Organización Mercante — Modo Supervivencia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Exo+2:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#080c14;--surface:#0e1420;--surface2:#141c2e;--border:#1e2d4a;
+  --cyan:#00c8ff;--cyan2:#0090cc;--green:#00e676;--red:#ff4757;--gold:#ffd700;--purple:#7c4dff;
+  --text:#d0e4f7;--text2:#7a9cc0;--text3:#4a6080;
+  --radius:10px;--gap:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Exo 2',sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+#app{width:100%;max-width:760px}
+
+/* ─── ANIMATIONS ─── */
+@keyframes fadeSlide{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes glow{0%,100%{box-shadow:0 0 8px var(--cyan)}50%{box-shadow:0 0 24px var(--cyan)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes timerPulse{0%,100%{color:var(--red)}50%{color:#ff8800}}
+.fadeSlide{animation:fadeSlide .35s ease both}
+
+/* ─── HEADER BRAND ─── */
+.brand{text-align:center;margin-bottom:28px}
+.brand-icon{font-size:52px;display:block;margin-bottom:8px;filter:drop-shadow(0 0 16px rgba(0,200,255,.5))}
+.brand h1{font-family:'Rajdhani',sans-serif;font-size:clamp(1.6rem,4vw,2.4rem);font-weight:700;
+  background:linear-gradient(135deg,var(--cyan),#7c4dff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:2px}
+.brand p{color:var(--text2);font-size:.9rem;margin-top:4px}
+
+/* ─── PANEL / CARD ─── */
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:24px;margin-bottom:var(--gap)}
+
+/* ─── STATS ROW ─── */
+.stats-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.stat-box{flex:1;min-width:100px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:12px;text-align:center}
+.stat-box .val{font-family:'Rajdhani',sans-serif;font-size:1.8rem;font-weight:700;color:var(--cyan)}
+.stat-box .lbl{font-size:.75rem;color:var(--text2);margin-top:2px}
+
+/* ─── SECTION LABEL ─── */
+.sec-label{font-family:'Rajdhani',sans-serif;font-size:.8rem;letter-spacing:2px;color:var(--cyan2);text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+
+/* ─── CATEGORY CHIPS ─── */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:4px}
+.chip{display:flex;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:6px 14px;font-size:.82rem;cursor:pointer;transition:all .2s;user-select:none}
+.chip:hover{border-color:var(--cyan2);background:#1a2840}
+.chip.active{border-color:var(--cyan);background:rgba(0,200,255,.1);color:var(--cyan)}
+.chip input{display:none}
+
+/* ─── MODE BUTTONS ─── */
+.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:4px}
+.mode-btn{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:14px;cursor:pointer;transition:all .2s;text-align:left}
+.mode-btn:hover{border-color:var(--cyan2)}
+.mode-btn.active{border-color:var(--cyan);background:rgba(0,200,255,.08)}
+.mode-btn .mode-icon{font-size:1.4rem;display:block;margin-bottom:4px}
+.mode-btn .mode-name{font-family:'Rajdhani',sans-serif;font-size:1rem;font-weight:600;color:var(--cyan)}
+.mode-btn .mode-desc{font-size:.75rem;color:var(--text2)}
+
+/* ─── SELECT / CONTROLS ─── */
+select{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:10px 14px;color:var(--text);font-family:'Exo 2',sans-serif;font-size:.9rem;width:100%;appearance:none;cursor:pointer}
+select:focus{outline:none;border-color:var(--cyan)}
+
+/* ─── START BUTTON ─── */
+.btn-start{width:100%;padding:16px;background:linear-gradient(135deg,var(--cyan2),#0060a0);border:1px solid var(--cyan);border-radius:var(--radius);color:#fff;font-family:'Rajdhani',sans-serif;font-size:1.3rem;font-weight:700;letter-spacing:2px;cursor:pointer;transition:all .2s;margin-top:8px}
+.btn-start:hover{background:linear-gradient(135deg,var(--cyan),var(--cyan2));box-shadow:0 0 20px rgba(0,200,255,.4);transform:translateY(-1px)}
+
+/* ─── QUIZ HEADER ─── */
+.quiz-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px}
+.q-counter{font-family:'Rajdhani',sans-serif;font-size:1.1rem;color:var(--text2)}
+.q-scores{display:flex;gap:10px;font-size:.85rem}
+.q-scores .cor{color:var(--green)}
+.q-scores .inc{color:var(--red)}
+.btn-exit{background:transparent;border:1px solid var(--border);border-radius:6px;color:var(--text2);padding:6px 12px;cursor:pointer;font-size:.8rem;transition:all .2s}
+.btn-exit:hover{border-color:var(--red);color:var(--red)}
+
+/* ─── PROGRESS BAR ─── */
+.progress-wrap{background:var(--surface2);border-radius:4px;height:6px;margin-bottom:14px;overflow:hidden}
+.progress-bar{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--cyan2),var(--cyan));transition:width .4s ease}
+
+/* ─── TIMER ─── */
+.timer-display{text-align:center;font-family:'Rajdhani',sans-serif;font-size:2.4rem;font-weight:700;color:var(--cyan);margin-bottom:10px;transition:color .3s}
+.timer-display.urgent{animation:timerPulse .4s infinite}
+
+/* ─── CATEGORY TAG ─── */
+.cat-tag{display:inline-block;background:rgba(124,77,255,.15);border:1px solid rgba(124,77,255,.4);border-radius:20px;padding:3px 12px;font-size:.75rem;color:#a08af0;margin-bottom:14px}
+
+/* ─── QUESTION CARD ─── */
+.q-text{font-size:1.1rem;font-weight:500;line-height:1.6;margin-bottom:20px;color:var(--text)}
+
+/* ─── OPTIONS ─── */
+.options{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:14px;cursor:pointer;transition:all .2s;user-select:none}
+.opt:hover:not(.disabled){border-color:var(--cyan2);background:#1a2840;transform:translateX(3px)}
+.opt.disabled{cursor:default}
+.opt.correct{border-color:var(--green);background:rgba(0,230,118,.1)}
+.opt.wrong{border-color:var(--red);background:rgba(255,71,87,.1)}
+.opt-letter{width:32px;height:32px;border-radius:50%;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:'Rajdhani',sans-serif;font-size:.9rem;font-weight:600;flex-shrink:0;transition:all .2s}
+.opt.correct .opt-letter{background:var(--green);border-color:var(--green);color:#000}
+.opt.wrong .opt-letter{background:var(--red);border-color:var(--red);color:#fff}
+.opt-text{font-size:.95rem;line-height:1.4}
+
+/* ─── EXPLANATION ─── */
+.explanation{background:rgba(0,200,255,.06);border-left:3px solid var(--cyan);border-radius:0 8px 8px 0;padding:12px;margin-top:14px;font-size:.88rem;color:var(--text2);display:none}
+.explanation.show{display:block;animation:fadeSlide .3s ease}
+
+/* ─── NEXT BUTTON ─── */
+.btn-next{width:100%;padding:14px;background:rgba(0,200,255,.1);border:1px solid var(--cyan);border-radius:var(--radius);color:var(--cyan);font-family:'Rajdhani',sans-serif;font-size:1.1rem;font-weight:700;letter-spacing:1px;cursor:pointer;transition:all .2s;margin-top:14px;display:none}
+.btn-next:hover{background:rgba(0,200,255,.2);box-shadow:0 0 16px rgba(0,200,255,.3)}
+.btn-next.show{display:block;animation:fadeSlide .3s ease}
+
+/* ─── RESULTS ─── */
+.score-arc{display:flex;justify-content:center;margin:16px 0}
+.score-big{font-family:'Rajdhani',sans-serif;font-size:5rem;font-weight:700;text-align:center;line-height:1}
+.score-label{text-align:center;font-size:1.2rem;margin:8px 0 16px}
+.result-msg{text-align:center;font-size:1.1rem;padding:16px;border-radius:var(--radius);margin-bottom:16px}
+
+.res-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+
+/* ─── CATEGORY TABLE ─── */
+.cat-table{width:100%;border-collapse:collapse;font-size:.85rem}
+.cat-table th{text-align:left;color:var(--text2);padding:8px;border-bottom:1px solid var(--border);font-weight:500}
+.cat-table td{padding:8px;border-bottom:1px solid var(--border)}
+.cat-table .pct{font-family:'Rajdhani',sans-serif;font-size:1rem;font-weight:700}
+
+/* ─── REVIEW LIST ─── */
+.review-item{background:var(--surface2);border-radius:var(--radius);padding:14px;margin-bottom:10px;border-left:4px solid var(--border)}
+.review-item.ok{border-left-color:var(--green)}
+.review-item.fail{border-left-color:var(--red)}
+.review-q{font-size:.9rem;margin-bottom:8px}
+.review-ans{font-size:.82rem;color:var(--text2)}
+.review-ans .ok-txt{color:var(--green)}
+.review-ans .fail-txt{color:var(--red)}
+
+/* ─── ACTION BUTTONS ─── */
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn-secondary{flex:1;padding:12px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-family:'Rajdhani',sans-serif;font-size:1rem;font-weight:600;cursor:pointer;transition:all .2s;min-width:120px}
+.btn-secondary:hover{border-color:var(--cyan);color:var(--cyan)}
+.btn-secondary.danger:hover{border-color:var(--red);color:var(--red)}
+
+/* ─── CONFETI CANVAS ─── */
+#confeti{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:999}
+
+/* ─── TOGGLE CTRL ─── */
+.ctrl-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ctrl-group{flex:1;min-width:120px}
+.ctrl-group label{font-size:.78rem;color:var(--text2);display:block;margin-bottom:6px}
+
+/* ─── SURVIVAL BADGE ─── */
+.survival-badge{background:linear-gradient(135deg,rgba(255,215,0,.15),rgba(255,140,0,.1));border:1px solid rgba(255,215,0,.4);border-radius:var(--radius);padding:12px 16px;display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.survival-badge .icon{font-size:1.6rem}
+.survival-badge p{font-size:.82rem;color:var(--text2);margin-top:2px}
+.survival-badge strong{color:var(--gold);font-family:'Rajdhani',sans-serif;font-size:1rem}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:500px){
+  .mode-grid{grid-template-columns:1fr}
+  .res-stats{grid-template-columns:repeat(2,1fr)}
+  .score-big{font-size:3.5rem}
+}
+
+.hidden{display:none!important}
+.divider{height:1px;background:var(--border);margin:16px 0}
+
+/* select all btn */
+.btn-link{background:none;border:none;color:var(--cyan2);font-size:.8rem;cursor:pointer;text-decoration:underline;padding:0}
+.btn-link:hover{color:var(--cyan)}
+</style>
+</head>
+<body>
+<canvas id="confeti"></canvas>
+<div id="app"></div>
+
+<script>
+// ═══════════════════════════════════════════════
+// BANCO DE PREGUNTAS (200 preguntas — 4 categorías)
+// ═══════════════════════════════════════════════
+const PREGUNTAS = [{"p":"¿Cuál es el organismo que ejerce como Autoridad Marítima Nacional en Colombia?","o":["Ministerio de Transporte","Superintendencia de Transporte","Dirección General Marítima (DIMAR)","Agencia Nacional de Infraestructura"],"c":2,"cat":"Autoridades Marítimas Colombia"},{"p":"¿A qué ministerio está adscrita la Dirección General Marítima (DIMAR)?","o":["Ministerio de Transporte","Ministerio de Defensa Nacional","Ministerio de Ambiente","Ministerio de Comercio"],"c":1,"cat":"Autoridades Marítimas Colombia"},{"p":"¿Cuál es una función principal de la Dirección General Marítima (DIMAR)?","o":["Operar terminales portuarios","Garantizar la seguridad de la navegación","Regular tarifas portuarias","Construir infraestructura portuaria"],"c":1,"cat":"Autoridades Marítimas Colombia"},{"p":"¿Qué entidad administra el registro de buques colombianos?","o":["Ministerio de Transporte","Dirección General Marítima (DIMAR)","Agencia Nacional de Infraestructura","Superintendencia de Transporte"],"c":1,"cat":"Autoridades Marítimas Colombia"},{"p":"¿Qué entidad es responsable de aplicar los convenios internacionales de la OMI en Colombia?","o":["Ministerio de Relaciones Exteriores","Superintendencia de Transporte","Dirección General Marítima (DIMAR)","Agencia Nacional de Infraestructura"],"c":2,"cat":"Autoridades Marítimas Colombia"},{"p":"¿Qué entidad tiene a su cargo las capitanías de puerto en Colombia?","o":["Ministerio de Transporte","Agencia Nacional de Infraestructura","Dirección General Marítima (DIMAR)","Superintendencia de Transporte"],"c":2,"cat":"Autoridades Marítimas Colombia"},{"p":"¿Cuál de las siguientes funciones NO corresponde a la Dirección General Marítima (DIMAR)?","o":["Certificación de buques","Investigación de siniestros marítimos","Control de tarifas portuarias","Regulación del tráfico marítimo"],"c":2,"cat":"Autoridades Marítimas Colombia"},{"p":"¿Qué entidad formula la política pública portuaria en Colombia?","o":["Dirección General Marítima","Ministerio de Transporte","Superintendencia de Transporte","Agencia Nacional de Infraestructura"],"c":1,"cat":"Autoridades Marítimas Colombia"},{"p":"¿Qué entidad ejerce la función de Inspección, Vigilancia y Control (IVC) en el sector transporte?","o":["Dirección General Marítima","Ministerio de Transporte","Superintendencia de Transporte","Agencia Nacional de Infraestructura"],"c":2,"cat":"Autoridades Marítimas Colombia"},{"p":"¿Cuál es una función específica de la Superintendencia de Transporte?","o":["Construcción de infraestructura portuaria","Protección de los usuarios del transporte","Registro de buques","Señalización marítima"],"c":1,"cat":"Autoridades Marítimas Colombia"},{"p":"¿Qué entidad es responsable de otorgar concesiones portuarias?","o":["Dirección General Marítima","Superintendencia de Transporte","Agencia Nacional de Infraestructura (ANI)","Ministerio de Transporte"],"c":2,"cat":"Autoridades Marítimas Colombia"},{"p":"¿Qué entidad supervisa la ejecución de los contratos de concesión portuaria?","o":["Dirección General Marítima","Agencia Nacional de Infraestructura (ANI)","Ministerio de Transporte","Superintendencia de Transporte"],"c":1,"cat":"Autoridades Marítimas Colombia"},{"p":"¿Qué entidad planifica, estructura y administra proyectos de infraestructura de transporte?","o":["Dirección General Marítima","Ministerio de Transporte","Agencia Nacional de Infraestructura (ANI)","Superintendencia de Transporte"],"c":2,"cat":"Autoridades Marítimas Colombia"},{"p":"¿Cómo se denominaba originalmente la Agencia Nacional de Infraestructura (ANI)?","o":["Instituto Nacional de Concesiones (INCO)","Puertos de Colombia","DIMAR","Ferrovías"],"c":0,"cat":"Autoridades Marítimas Colombia"},{"p":"¿Qué entidad cumple funciones aduaneras en los puertos colombianos?","o":["Dirección General Marítima","DIAN","Agencia Nacional de Infraestructura","Superintendencia de Transporte"],"c":1,"cat":"Autoridades Marítimas Colombia"},{"p":"¿Qué función cumplen las autoridades ambientales en el sector portuario?","o":["Otorgar concesiones","Expedir licencias y evaluar impactos ambientales","Registrar buques","Regular tarifas"],"c":1,"cat":"Autoridades Marítimas Colombia"},{"p":"¿Qué función cumplen las autoridades territoriales en el sector portuario?","o":["Control del tráfico marítimo","Ordenamiento territorial y accesos","Registro de buques","Inspección y sanción"],"c":1,"cat":"Autoridades Marítimas Colombia"},{"p":"¿Cómo se caracteriza el modelo institucional marítimo-portuario colombiano?","o":["Centralizado en una sola entidad","Distribuido entre varias autoridades con funciones específicas","Privatizado completamente","Exclusivamente militar"],"c":1,"cat":"Autoridades Marítimas Colombia"},{"p":"¿Qué es fundamental para una gestión eficiente del sector marítimo y portuario?","o":["Privatización total","Coordinación interinstitucional","Centralización absoluta","Eliminación de entidades"],"c":1,"cat":"Autoridades Marítimas Colombia"},{"p":"¿Qué decreto ley creó la Dirección General Marítima en 1971?","o":["Decreto 120","Decreto 3183","Decreto Ley 2349","Decreto Ley 2324"],"c":2,"cat":"Autoridades Marítimas Colombia"},{"p":"¿Qué decreto ley reorganizó la DIMAR en 1984?","o":["Decreto 120","Decreto 3183","Decreto Ley 2349","Decreto Ley 2324"],"c":3,"cat":"Autoridades Marítimas Colombia"},{"p":"¿Qué ley establece el Estatuto de Puertos Marítimos en Colombia?","o":["Ley 30 de 1992","Ley 1 de 1991","Ley 80 de 1993","Ley 100 de 1993"],"c":1,"cat":"Autoridades Marítimas Colombia"},{"p":"¿Qué entidad surgió tras la liquidación de Puertos de Colombia?","o":["DIMAR","ANI","Superintendencia General de Puertos","Ministerio de Transporte"],"c":2,"cat":"Autoridades Marítimas Colombia"},{"p":"¿Qué decreto estableció la estructura inicial de la Superintendencia General de Puertos?","o":["Decreto 2681 de 1991","Decreto 1016 de 2000","Decreto 2409 de 2018","Decreto 1800 de 2003"],"c":0,"cat":"Autoridades Marítimas Colombia"},{"p":"¿Qué entidad tiene facultad sancionatoria en el sector transporte?","o":["DIMAR","ANI","Superintendencia de Transporte","Ministerio de Transporte"],"c":2,"cat":"Autoridades Marítimas Colombia"},{"p":"¿Qué entidad se encarga de la formación y titulación de la gente de mar?","o":["Ministerio de Educación","DIMAR","ANI","Supertransporte"],"c":1,"cat":"Autoridades Marítimas Colombia"},{"p":"¿Qué entidad administra el espacio marítimo colombiano?","o":["DIMAR","ANI","Ministerio de Transporte","Supertransporte"],"c":0,"cat":"Autoridades Marítimas Colombia"},{"p":"¿Qué entidad ejerce la función de inspección, vigilancia y control sobre la prestación del servicio portuario?","o":["DIMAR","ANI","Superintendencia de Transporte","Ministerio de Transporte"],"c":2,"cat":"Autoridades Marítimas Colombia"},{"p":"¿Qué entidad estructura proyectos de Asociaciones Público-Privadas (APP) en infraestructura portuaria?","o":["DIMAR","Ministerio de Transporte","ANI","Supertransporte"],"c":2,"cat":"Autoridades Marítimas Colombia"},{"p":"¿Qué entidad define lineamientos sectoriales en materia portuaria?","o":["DIMAR","Ministerio de Transporte","ANI","Supertransporte"],"c":1,"cat":"Autoridades Marítimas Colombia"},{"p":"¿Qué entidad puede evaluar las condiciones de prestación del servicio portuario?","o":["DIMAR","ANI","Superintendencia de Transporte","Ministerio de Ambiente"],"c":2,"cat":"Autoridades Marítimas Colombia"},{"p":"¿Qué entidad coordina interinstitucionalmente el sector transporte?","o":["DIMAR","Ministerio de Transporte","ANI","DIAN"],"c":1,"cat":"Autoridades Marítimas Colombia"},{"p":"¿Qué entidad supervisa la operación de proyectos portuarios concedidos?","o":["DIMAR","ANI","Supertransporte","Ministerio"],"c":1,"cat":"Autoridades Marítimas Colombia"},{"p":"¿Qué entidad investiga siniestros marítimos?","o":["Supertransporte","ANI","DIMAR","Ministerio"],"c":2,"cat":"Autoridades Marítimas Colombia"},{"p":"¿Qué entidad regula el tráfico marítimo?","o":["DIMAR","ANI","Supertransporte","DIAN"],"c":0,"cat":"Autoridades Marítimas Colombia"},{"p":"¿Qué entidad tiene la función de proteger a los usuarios del transporte?","o":["DIMAR","ANI","Superintendencia de Transporte","Ministerio"],"c":2,"cat":"Autoridades Marítimas Colombia"},{"p":"¿Qué entidad administra ayudas a la navegación?","o":["DIMAR","ANI","Supertransporte","Ministerio"],"c":0,"cat":"Autoridades Marítimas Colombia"},{"p":"¿Qué entidad controla el cumplimiento de normas en transporte?","o":["DIMAR","Supertransporte","ANI","Ministerio"],"c":1,"cat":"Autoridades Marítimas Colombia"},{"p":"¿Qué entidad formula política pública en transporte?","o":["DIMAR","Ministerio de Transporte","ANI","Supertransporte"],"c":1,"cat":"Autoridades Marítimas Colombia"},{"p":"¿Qué entidad ejecuta proyectos de infraestructura?","o":["DIMAR","ANI","Supertransporte","Ministerio"],"c":1,"cat":"Autoridades Marítimas Colombia"},{"p":"¿Qué entidad administra capitanías de puerto?","o":["DIMAR","ANI","Supertransporte","Ministerio"],"c":0,"cat":"Autoridades Marítimas Colombia"},{"p":"¿Qué entidad ejerce control administrativo y sancionatorio?","o":["DIMAR","Supertransporte","ANI","Ministerio"],"c":1,"cat":"Autoridades Marítimas Colombia"},{"p":"¿Qué entidad participa en la gestión ambiental portuaria?","o":["DIMAR","ANI","Autoridades ambientales","Supertransporte"],"c":2,"cat":"Autoridades Marítimas Colombia"},{"p":"¿Qué entidad participa en la gestión territorial de puertos?","o":["DIMAR","Autoridades territoriales","ANI","Supertransporte"],"c":1,"cat":"Autoridades Marítimas Colombia"},{"p":"¿Qué entidad otorga licencias ambientales?","o":["DIMAR","ANI","Autoridades ambientales","Ministerio de Transporte"],"c":2,"cat":"Autoridades Marítimas Colombia"},{"p":"¿Qué entidad controla el comercio exterior en puertos?","o":["DIMAR","DIAN","ANI","Supertransporte"],"c":1,"cat":"Autoridades Marítimas Colombia"},{"p":"¿Qué entidad aprueba modificaciones contractuales en concesiones?","o":["Supertransporte","DIMAR","ANI","Ministerio"],"c":2,"cat":"Autoridades Marítimas Colombia"},{"p":"¿Qué entidad estructura proyectos de concesión?","o":["DIMAR","ANI","Supertransporte","DIAN"],"c":1,"cat":"Autoridades Marítimas Colombia"},{"p":"¿Qué entidad realiza control sobre operadores portuarios?","o":["DIMAR","Supertransporte","ANI","Ministerio"],"c":1,"cat":"Autoridades Marítimas Colombia"},{"p":"¿Qué entidad coordina el desarrollo del sector transporte en Colombia?","o":["DIMAR","Ministerio de Transporte","ANI","Supertransporte"],"c":1,"cat":"Autoridades Marítimas Colombia"},{"p":"¿Qué organismo especializado de las Naciones Unidas establece normas para la seguridad y protección en el transporte marítimo internacional?","o":["Organización Internacional del Trabajo (OIT)","Organización Marítima Internacional (OMI)","Organización de las Naciones Unidas para la Alimentación y la Agricultura (FAO)","Organización Mundial de la Salud (OMS)"],"c":1,"cat":"Organización Marítima Internacional (OMI)"},{"p":"¿En qué año fue establecido el convenio que dio origen a la Organización Marítima Internacional (OMI)?","o":["1959","1948","1960","1973"],"c":1,"cat":"Organización Marítima Internacional (OMI)"},{"p":"¿En qué año comenzó a operar formalmente la Organización Marítima Internacional (OMI)?","o":["1948","1960","1959","1973"],"c":2,"cat":"Organización Marítima Internacional (OMI)"},{"p":"¿Dónde se realizó la primera reunión de la Organización Marítima Internacional (OMI) en 1959?","o":["Ginebra","Nueva York","Londres","París"],"c":2,"cat":"Organización Marítima Internacional (OMI)"},{"p":"¿Cuál es el órgano principal de la Organización Marítima Internacional (OMI)?","o":["El Consejo","El Comité de Seguridad Marítima","La Asamblea","El Comité Jurídico"],"c":2,"cat":"Organización Marítima Internacional (OMI)"},{"p":"¿Con qué frecuencia se reúne la Asamblea de la Organización Marítima Internacional (OMI)?","o":["Cada año","Cada dos años","Cada tres años","Cada cuatro años"],"c":1,"cat":"Organización Marítima Internacional (OMI)"},{"p":"¿Qué órgano actúa como órgano ejecutivo de la Organización Marítima Internacional (OMI)?","o":["La Asamblea","El Consejo","El Comité de Protección del Medio Marino","El Comité de Facilitación"],"c":1,"cat":"Organización Marítima Internacional (OMI)"},{"p":"¿Cuántos Estados miembros conforman el Consejo de la Organización Marítima Internacional (OMI)?","o":["30","40","50","20"],"c":1,"cat":"Organización Marítima Internacional (OMI)"},{"p":"¿En cuántas categorías se dividen los miembros del Consejo de la Organización Marítima Internacional (OMI)?","o":["Dos","Cuatro","Tres","Cinco"],"c":2,"cat":"Organización Marítima Internacional (OMI)"},{"p":"¿Cuántos Estados conforman la Categoría A del Consejo de la Organización Marítima Internacional (OMI)?","o":["20","15","10","12"],"c":2,"cat":"Organización Marítima Internacional (OMI)"},{"p":"¿Qué caracteriza a los Estados de la Categoría A del Consejo de la Organización Marítima Internacional (OMI)?","o":["Mayor interés en el comercio marítimo internacional","Mayor interés en el suministro de servicios marítimos internacionales","Representación geográfica equitativa","Desarrollo de cooperación técnica"],"c":1,"cat":"Organización Marítima Internacional (OMI)"},{"p":"¿Cuántos Estados conforman la Categoría B del Consejo de la Organización Marítima Internacional (OMI)?","o":["10","15","20","12"],"c":0,"cat":"Organización Marítima Internacional (OMI)"},{"p":"¿Qué caracteriza a los Estados de la Categoría B del Consejo de la Organización Marítima Internacional (OMI)?","o":["Suministro de servicios marítimos","Representación regional","Mayor interés en el comercio marítimo internacional","Cooperación técnica"],"c":2,"cat":"Organización Marítima Internacional (OMI)"},{"p":"¿Cuántos Estados conforman la Categoría C del Consejo de la Organización Marítima Internacional (OMI)?","o":["10","15","25","20"],"c":3,"cat":"Organización Marítima Internacional (OMI)"},{"p":"¿Cuál es el propósito principal de la Categoría C en el Consejo de la Organización Marítima Internacional (OMI)?","o":["Representar potencias marítimas","Agrupar países con mayor comercio","Garantizar representación geográfica mundial","Incluir países industrializados"],"c":2,"cat":"Organización Marítima Internacional (OMI)"},{"p":"¿Cuál es la función principal del Comité de Seguridad Marítima (MSC) de la Organización Marítima Internacional (OMI)?","o":["Prevenir la contaminación marina","Desarrollar regulaciones para la seguridad en la navegación","Examinar cuestiones legales","Simplificar trámites portuarios"],"c":1,"cat":"Organización Marítima Internacional (OMI)"},{"p":"¿Qué comité de la Organización Marítima Internacional (OMI) se encarga de la prevención de la contaminación marina?","o":["Comité de Seguridad Marítima (MSC)","Comité Jurídico (LEG)","Comité de Protección del Medio Marino (MEPC)","Comité de Facilitación (FAL)"],"c":2,"cat":"Organización Marítima Internacional (OMI)"},{"p":"¿Qué comité examina cuestiones legales del transporte marítimo en la Organización Marítima Internacional (OMI)?","o":["Comité de Cooperación Técnica (TCC)","Comité Jurídico (LEG)","Comité de Seguridad Marítima (MSC)","Comité de Protección del Medio Marino (MEPC)"],"c":1,"cat":"Organización Marítima Internacional (OMI)"},{"p":"¿Qué comité promueve la cooperación técnica entre los Estados miembros de la Organización Marítima Internacional (OMI)?","o":["Comité de Facilitación (FAL)","Comité Jurídico (LEG)","Comité de Cooperación Técnica (TCC)","Comité de Seguridad Marítima (MSC)"],"c":2,"cat":"Organización Marítima Internacional (OMI)"},{"p":"¿Qué comité trabaja en la simplificación de trámites administrativos en el transporte marítimo?","o":["Comité de Protección del Medio Marino (MEPC)","Comité de Facilitación (FAL)","Comité Jurídico (LEG)","Comité de Cooperación Técnica (TCC)"],"c":1,"cat":"Organización Marítima Internacional (OMI)"},{"p":"¿Qué convenio internacional regula la seguridad de la vida humana en el mar adoptado en 1960?","o":["Convenio MARPOL","Convenio STCW","Convenio SOLAS","Código ISM"],"c":2,"cat":"Organización Marítima Internacional (OMI)"},{"p":"¿En qué año se adoptó el Convenio Internacional para Prevenir la Contaminación por los Buques (MARPOL)?","o":["1960","1983","1973","1992"],"c":2,"cat":"Organización Marítima Internacional (OMI)"},{"p":"¿Qué establece el Convenio sobre Normas de Formación, Titulación y Guardia para la Gente de Mar (STCW)?","o":["Normas de construcción de buques","Prevención de contaminación","Formación y certificación de marinos","Gestión del tráfico marítimo"],"c":2,"cat":"Organización Marítima Internacional (OMI)"},{"p":"¿Qué código obliga a las compañías navieras a implementar sistemas de gestión de la seguridad?","o":["Código STCW","Código SOLAS","Código Internacional de Gestión de la Seguridad (ISM)","Código MARPOL"],"c":2,"cat":"Organización Marítima Internacional (OMI)"},{"p":"¿Cuál es la misión principal de la Organización Marítima Internacional (OMI)?","o":["Administrar puertos","Crear un marco regulador justo y eficaz para el sector marítimo","Regular comercio global","Construir buques"],"c":1,"cat":"Organización Marítima Internacional (OMI)"},{"p":"¿Qué objetivo de la OMI busca establecer normas para la construcción, equipamiento y operación de buques?","o":["Seguridad marítima","Prevención de la contaminación","Gestión del tráfico","Formación de tripulación"],"c":0,"cat":"Organización Marítima Internacional (OMI)"},{"p":"¿Qué objetivo de la OMI se centra en reducir la contaminación marina?","o":["Seguridad marítima","Normas de construcción","Prevención de la contaminación","Gestión del tráfico"],"c":2,"cat":"Organización Marítima Internacional (OMI)"},{"p":"¿Qué objetivo asegura la adecuada formación de la tripulación?","o":["Normas de construcción","Gestión del tráfico","Prevención de la contaminación","Formación y certificación"],"c":3,"cat":"Organización Marítima Internacional (OMI)"},{"p":"¿Qué área de trabajo de la OMI busca prevenir accidentes y mejorar la navegación?","o":["Formación de tripulación","Gestión del tráfico marítimo","Prevención de la contaminación","Normas de construcción"],"c":1,"cat":"Organización Marítima Internacional (OMI)"},{"p":"¿Qué significa que la OMI establezca 'reglas de juego' para el transporte marítimo?","o":["Normas deportivas","Procedimientos y normas internacionales obligatorias","Leyes nacionales","Protocolos internos"],"c":1,"cat":"Organización Marítima Internacional (OMI)"},{"p":"¿Cómo se adoptan las normas dentro de la Organización Marítima Internacional (OMI)?","o":["Por decisión del Secretario General","Por votación popular","Mediante debate y acuerdo entre Estados miembros","Por imposición de países líderes"],"c":2,"cat":"Organización Marítima Internacional (OMI)"},{"p":"¿Qué es el mecanismo de Estado rector del puerto?","o":["Inspección internacional obligatoria","Control militar marítimo","Inspección de buques extranjeros en puertos","Registro de embarcaciones"],"c":2,"cat":"Organización Marítima Internacional (OMI)"},{"p":"¿Qué puede suceder si un buque no cumple con las normas durante una inspección del Estado rector del puerto?","o":["Multa automática","Cambio de bandera","Detención hasta corregir deficiencias","Prohibición global permanente"],"c":2,"cat":"Organización Marítima Internacional (OMI)"},{"p":"¿Qué tipo de elementos regula la OMI en materia de seguridad marítima?","o":["Cantidad de equipos de salvamento como chalecos","Tipo de combustible","Rutas de navegación","Salarios de tripulación"],"c":0,"cat":"Organización Marítima Internacional (OMI)"},{"p":"¿Cuál es el propósito de establecer estándares en diseño y construcción de buques?","o":["Reducir costos","Uniformar apariencia","Asegurar seguridad y eficiencia","Facilitar comercio"],"c":2,"cat":"Organización Marítima Internacional (OMI)"},{"p":"¿Qué aspecto busca garantizar la OMI al aplicar normas internacionales?","o":["Ventajas a países grandes","Uniformidad de reglas para todos los buques","Autonomía nacional","Regulación parcial"],"c":1,"cat":"Organización Marítima Internacional (OMI)"},{"p":"¿Qué comité desarrolla reglamentos para minimizar la contaminación marina y atmosférica?","o":["MSC","LEG","MEPC","FAL"],"c":2,"cat":"Organización Marítima Internacional (OMI)"},{"p":"¿Qué área incluye el tratamiento de aguas de lastre?","o":["Seguridad marítima","Aspectos legales","Protección del medio marino","Facilitación"],"c":2,"cat":"Organización Marítima Internacional (OMI)"},{"p":"¿Qué comité aborda litigios marítimos y responsabilidad jurídica?","o":["MSC","MEPC","LEG","TCC"],"c":2,"cat":"Organización Marítima Internacional (OMI)"},{"p":"¿Qué promueve el Comité de Cooperación Técnica (TCC)?","o":["Reducción de emisiones","Capacitación y asistencia técnica","Normas de seguridad","Simplificación administrativa"],"c":1,"cat":"Organización Marítima Internacional (OMI)"},{"p":"¿Qué busca el Comité de Facilitación (FAL)?","o":["Aumentar seguridad","Reducir burocracia y facilitar comercio marítimo","Formar marinos","Regular contaminación"],"c":1,"cat":"Organización Marítima Internacional (OMI)"},{"p":"¿Dónde se reúne el Comité de Seguridad Marítima (MSC)?","o":["Ginebra","Nueva York","Londres","París"],"c":2,"cat":"Organización Marítima Internacional (OMI)"},{"p":"¿Qué tipo de prácticas promueve el Comité de Protección del Medio Marino (MEPC)?","o":["Prácticas ecológicas","Prácticas militares","Prácticas comerciales","Prácticas de rescate"],"c":0,"cat":"Organización Marítima Internacional (OMI)"},{"p":"¿Qué tema NO pertenece al Comité de Seguridad Marítima (MSC)?","o":["Sistemas de navegación","Normas de construcción","Gestión de residuos","Operaciones de rescate"],"c":2,"cat":"Organización Marítima Internacional (OMI)"},{"p":"¿Qué función cumple la Asamblea en la OMI?","o":["No tiene relevancia","Define decisiones estratégicas","Solo presupuesto","Solo elecciones"],"c":1,"cat":"Organización Marítima Internacional (OMI)"},{"p":"¿Cuál es el período de elección del Consejo de la OMI?","o":["1 año","2 años","3 años","4 años"],"c":1,"cat":"Organización Marítima Internacional (OMI)"},{"p":"¿Qué objetivo de la OMI se relaciona con la gestión de residuos y descargas?","o":["Seguridad marítima","Prevención de la contaminación","Formación","Gestión del tráfico"],"c":1,"cat":"Organización Marítima Internacional (OMI)"},{"p":"¿Qué objetivo de la OMI se relaciona con evitar congestión de buques?","o":["Formación","Normas de construcción","Prevención contaminación","Gestión del tráfico marítimo"],"c":3,"cat":"Organización Marítima Internacional (OMI)"},{"p":"¿Qué objetivo garantiza que los buques tengan diseño seguro?","o":["Seguridad marítima","Prevención contaminación","Normas de construcción y equipamiento","Gestión del tráfico"],"c":2,"cat":"Organización Marítima Internacional (OMI)"},{"p":"¿Qué objetivo es clave para la seguridad mediante capacitación de la gente de mar?","o":["Seguridad marítima","Prevención contaminación","Formación y certificación","Normas de construcción"],"c":2,"cat":"Organización Marítima Internacional (OMI)"},{"p":"¿Cuál es el nombre completo del convenio conocido como SOLAS?","o":["Sistema Operativo de Logística Marítima","Convenio Internacional para la Seguridad de la Vida Humana en el Mar","Sociedad Oceánica de Logística y Seguridad","Sistema Oficial de Legislación Marítima"],"c":1,"cat":"Convenio SOLAS"},{"p":"¿Qué organismo administra el Convenio SOLAS?","o":["ONU","OMC","Organización Marítima Internacional","OIT"],"c":2,"cat":"Convenio SOLAS"},{"p":"¿Qué evento histórico motivó la creación del primer SOLAS?","o":["Hundimiento del Lusitania","Hundimiento del Titanic","Explosión del Challenger","Colisión del Andrea Doria"],"c":1,"cat":"Convenio SOLAS"},{"p":"¿En qué año ocurrió el desastre del Titanic?","o":["1912","1914","1905","1920"],"c":0,"cat":"Convenio SOLAS"},{"p":"¿En qué año se adoptó el primer convenio SOLAS?","o":["1912","1914","1929","1900"],"c":1,"cat":"Convenio SOLAS"},{"p":"¿Cuál fue una medida clave introducida en el primer SOLAS?","o":["Uso de GPS","Radiocomunicaciones mejoradas","Motores eléctricos","AIS obligatorio"],"c":1,"cat":"Convenio SOLAS"},{"p":"¿Cuál es el objetivo principal del SOLAS?","o":["Reducir costos operativos","Proteger la vida humana en el mar","Aumentar velocidad de buques","Regular el turismo marítimo"],"c":1,"cat":"Convenio SOLAS"},{"p":"El SOLAS establece estándares mínimos para construcción, equipamiento y:","o":["Diseño portuario","Operación de buques","Educación marítima","Pesca industrial"],"c":1,"cat":"Convenio SOLAS"},{"p":"¿Qué versión del SOLAS introdujo el procedimiento de aceptación tácita?","o":["1960","1974","1994","2002"],"c":1,"cat":"Convenio SOLAS"},{"p":"El procedimiento de aceptación tácita permite:","o":["Ratificación unánime","Entrada en vigor automática sin ratificación total","Aprobación por ONU","Revisión cada 10 años"],"c":1,"cat":"Convenio SOLAS"},{"p":"¿Qué sistema fue introducido en SOLAS en 1994?","o":["AIS","GMDSS","GPS","VDR"],"c":1,"cat":"Convenio SOLAS"},{"p":"¿Cuál es la función principal del GMDSS?","o":["Control portuario","Coordinar rescates en emergencias","Registrar rutas","Optimizar carga"],"c":1,"cat":"Convenio SOLAS"},{"p":"¿Qué código fue incorporado al SOLAS tras los atentados del 2001?","o":["ISM","ISPS","STCW","MARPOL"],"c":1,"cat":"Convenio SOLAS"},{"p":"¿En qué año se adoptó el Código ISPS?","o":["1994","2002","2005","2010"],"c":1,"cat":"Convenio SOLAS"},{"p":"El Código ISPS tiene como objetivo:","o":["Prevenir incendios","Proteger contra terrorismo","Reducir contaminación","Regular carga"],"c":1,"cat":"Convenio SOLAS"},{"p":"¿Qué capítulo regula inspección y certificación?","o":["Capítulo I","Capítulo II","Capítulo III","Capítulo V"],"c":0,"cat":"Convenio SOLAS"},{"p":"¿Qué capítulo regula construcción y estabilidad?","o":["Capítulo II-1","Capítulo III","Capítulo IV","Capítulo VI"],"c":0,"cat":"Convenio SOLAS"},{"p":"¿Qué capítulo trata incendios?","o":["II-1","II-2","III","V"],"c":1,"cat":"Convenio SOLAS"},{"p":"¿Qué capítulo regula equipos de salvamento?","o":["II-2","III","IV","VI"],"c":1,"cat":"Convenio SOLAS"},{"p":"¿Qué capítulo regula radiocomunicaciones?","o":["III","IV","V","VI"],"c":1,"cat":"Convenio SOLAS"},{"p":"¿Qué capítulo regula la navegación segura?","o":["IV","V","VI","VII"],"c":1,"cat":"Convenio SOLAS"},{"p":"¿Qué capítulo regula transporte de carga?","o":["V","VI","VII","XI"],"c":1,"cat":"Convenio SOLAS"},{"p":"¿Qué capítulo regula mercancías peligrosas?","o":["VI","VII","IX","X"],"c":1,"cat":"Convenio SOLAS"},{"p":"¿Qué capítulo incluye el Código ISPS?","o":["IX","X","XI","VIII"],"c":2,"cat":"Convenio SOLAS"},{"p":"¿Qué NO regula SOLAS?","o":["Estabilidad","Radiocomunicaciones","Salarios tripulación","Equipos salvamento"],"c":2,"cat":"Convenio SOLAS"},{"p":"El SOLAS facilita el comercio marítimo mediante:","o":["Subsidios","Unificación de normas","Reducción impuestos","Control estatal"],"c":1,"cat":"Convenio SOLAS"},{"p":"El SOLAS contribuye a reducir:","o":["Costos","Accidentes marítimos","Tripulación","Rutas"],"c":1,"cat":"Convenio SOLAS"},{"p":"¿Qué versión fue la primera bajo la OMI?","o":["1914","1929","1960","1974"],"c":2,"cat":"Convenio SOLAS"},{"p":"¿Qué buscó la revisión de 1960?","o":["Eliminar normas","Estandarización internacional","Reducir carga","Prohibir químicos"],"c":1,"cat":"Convenio SOLAS"},{"p":"Las revisiones de 1929 y 1948 incorporaron:","o":["Tecnología nuclear","Equipos de seguridad","IA","Satélites"],"c":1,"cat":"Convenio SOLAS"},{"p":"El SOLAS promueve operaciones más:","o":["Rápidas","Seguras y eficientes","Baratas","Automáticas"],"c":1,"cat":"Convenio SOLAS"},{"p":"Una tecnología moderna incorporada es:","o":["Faros de gas","Cartas electrónicas","Telégrafos","Brújulas antiguas"],"c":1,"cat":"Convenio SOLAS"},{"p":"El SOLAS también aborda:","o":["Turismo","Ciberseguridad","Pesca","Migración"],"c":1,"cat":"Convenio SOLAS"},{"p":"¿Qué otro desafío moderno incluye?","o":["Energía nuclear","Protección ambiental","Minería","Espacio"],"c":1,"cat":"Convenio SOLAS"},{"p":"El SOLAS es revisado continuamente por:","o":["UE","OMI","OEA","Banco Mundial"],"c":1,"cat":"Convenio SOLAS"},{"p":"¿Cuántas vidas se perdieron en el Titanic aproximadamente?","o":["500","1000","1500","200"],"c":2,"cat":"Convenio SOLAS"},{"p":"El SOLAS reduce riesgos en:","o":["Pesca","Transporte marítimo global","Turismo","Puertos"],"c":1,"cat":"Convenio SOLAS"},{"p":"El GMDSS permite:","o":["Navegación automática","Respuesta rápida a emergencias","Carga eficiente","Control climático"],"c":1,"cat":"Convenio SOLAS"},{"p":"El SOLAS ha salvado:","o":["Cientos","Miles de vidas","Decenas","Pocas"],"c":1,"cat":"Convenio SOLAS"},{"p":"El SOLAS impulsa:","o":["Economía global","Pesca","Turismo","Milicia"],"c":0,"cat":"Convenio SOLAS"},{"p":"¿Qué NO es objetivo del SOLAS?","o":["Seguridad","Protección de vida","Buques de lujo","Respuesta a emergencias"],"c":2,"cat":"Convenio SOLAS"},{"p":"El SOLAS establece estándares:","o":["Opcionales","Obligatorios","Locales","Privados"],"c":1,"cat":"Convenio SOLAS"},{"p":"El SOLAS regula:","o":["Puertos","Buques","Aeropuertos","Carreteras"],"c":1,"cat":"Convenio SOLAS"},{"p":"El SOLAS es un acuerdo:","o":["Nacional","Internacional","Regional","Privado"],"c":1,"cat":"Convenio SOLAS"},{"p":"La esencia del SOLAS es:","o":["Comercio","Seguridad marítima","Tecnología","Economía"],"c":1,"cat":"Convenio SOLAS"},{"p":"El SOLAS cubre aspectos como:","o":["Estabilidad","Salarios","Impuestos","Turismo"],"c":0,"cat":"Convenio SOLAS"},{"p":"El SOLAS mejora la navegación mediante:","o":["IA","Cartas electrónicas","Motores","Combustible"],"c":1,"cat":"Convenio SOLAS"},{"p":"El SOLAS permite cooperación internacional en:","o":["Guerra","Transporte marítimo","Pesca","Turismo"],"c":1,"cat":"Convenio SOLAS"},{"p":"El SOLAS se adapta a:","o":["Cambios políticos","Desafíos tecnológicos","Moda","Cultura"],"c":1,"cat":"Convenio SOLAS"},{"p":"El SOLAS es considerado:","o":["Obsoleto","Marco esencial de seguridad marítima","Opcional","Regional"],"c":1,"cat":"Convenio SOLAS"},{"p":"¿Cuál es el objetivo principal del Convenio Internacional para Prevenir la Contaminación por los Buques (MARPOL)?","o":["Fomentar el comercio marítimo internacional","Prevenir la contaminación del medio marino causada por buques","Regular las rutas de navegación de los buques tanque","Establecer estándares de seguridad para la tripulación"],"c":1,"cat":"Convenio MARPOL"},{"p":"¿Qué organismo internacional desarrolló el Convenio MARPOL?","o":["Organización de las Naciones Unidas (ONU)","Organización Marítima Internacional (OMI)","Organización Mundial del Comercio (OMC)","Unión Europea"],"c":1,"cat":"Convenio MARPOL"},{"p":"¿Cuántos anexos conforman el Convenio MARPOL?","o":["Cuatro","Cinco","Seis","Siete"],"c":2,"cat":"Convenio MARPOL"},{"p":"¿En qué año fue adoptado originalmente el Convenio MARPOL?","o":["1973","1978","1983","1992"],"c":0,"cat":"Convenio MARPOL"},{"p":"¿En qué año entró en vigor el Convenio MARPOL 73/78?","o":["1978","1983","1992","2005"],"c":1,"cat":"Convenio MARPOL"},{"p":"¿Qué tipo de contaminación regula el Anexo I del Convenio MARPOL?","o":["Contaminación por basuras","Contaminación por hidrocarburos","Contaminación atmosférica","Contaminación por aguas sucias"],"c":1,"cat":"Convenio MARPOL"},{"p":"¿Qué tipo de sustancias regula el Anexo II del Convenio MARPOL?","o":["Sustancias radiactivas","Sustancias nocivas líquidas transportadas a granel","Gases comprimidos","Residuos sólidos"],"c":1,"cat":"Convenio MARPOL"},{"p":"¿Qué tipo de contaminación regula el Anexo III del Convenio MARPOL?","o":["Contaminación por hidrocarburos","Sustancias peligrosas transportadas en bultos","Contaminación atmosférica","Aguas sucias"],"c":1,"cat":"Convenio MARPOL"},{"p":"¿Qué tipo de contaminación regula el Anexo IV del Convenio MARPOL?","o":["Basuras","Aguas sucias de los buques","Hidrocarburos","Emisiones"],"c":1,"cat":"Convenio MARPOL"},{"p":"¿Qué tipo de contaminación regula el Anexo V del Convenio MARPOL?","o":["Contaminación atmosférica","Basuras generadas por los buques","Hidrocarburos","Sustancias químicas"],"c":1,"cat":"Convenio MARPOL"},{"p":"¿Qué tipo de contaminación regula el Anexo VI del Convenio MARPOL?","o":["Hidrocarburos","Aguas sucias","Contaminación atmosférica ocasionada por los buques","Basuras"],"c":2,"cat":"Convenio MARPOL"},{"p":"¿Qué exigencia introdujeron las enmiendas de 1992 al Anexo I del Convenio MARPOL?","o":["Uso de combustibles alternativos","Doble casco obligatorio para petroleros nuevos","Prohibición total de hidrocarburos","Reducción de velocidad"],"c":1,"cat":"Convenio MARPOL"},{"p":"Según el Anexo II, ¿a qué distancia mínima de la costa se permiten descargas de sustancias nocivas líquidas bajo condiciones reguladas?","o":["3 millas","6 millas","12 millas","25 millas"],"c":2,"cat":"Convenio MARPOL"},{"p":"Según el Anexo IV, ¿a qué distancia mínima se pueden descargar aguas sucias tratadas?","o":["1 milla","3 millas","6 millas","12 millas"],"c":1,"cat":"Convenio MARPOL"},{"p":"Según el Anexo IV, ¿a qué distancia mínima se pueden descargar aguas sucias sin tratar?","o":["3 millas","6 millas","12 millas","25 millas"],"c":2,"cat":"Convenio MARPOL"},{"p":"¿Qué tipo de residuos está totalmente prohibido verter al mar según el Anexo V del Convenio MARPOL?","o":["Residuos orgánicos","Plásticos","Metales","Aguas sucias"],"c":1,"cat":"Convenio MARPOL"},{"p":"¿Qué tipo de emisiones limita el Anexo VI del Convenio MARPOL?","o":["CO2 exclusivamente","Óxidos de azufre (SOx) y óxidos de nitrógeno (NOx)","Oxígeno","Hidrógeno"],"c":1,"cat":"Convenio MARPOL"},{"p":"¿Qué prohíbe expresamente el Anexo VI del Convenio MARPOL?","o":["Uso de diésel","Emisiones de sustancias que agotan la capa de ozono","Transporte de carga líquida","Uso de motores grandes"],"c":1,"cat":"Convenio MARPOL"},{"p":"¿Qué deben hacer los Estados que ratifican el Convenio MARPOL?","o":["Ignorar el convenio","Adaptar su legislación nacional a sus disposiciones","Aplicarlo solo en puertos","Aplicarlo solo en buques militares"],"c":1,"cat":"Convenio MARPOL"},{"p":"¿Qué tipo de instalaciones deben tener los puertos según el Convenio MARPOL?","o":["Instalaciones turísticas","Instalaciones de recepción de residuos de buques","Instalaciones militares","Instalaciones de pesca"],"c":1,"cat":"Convenio MARPOL"},{"p":"¿Qué certificado internacional acredita el cumplimiento del Anexo I del Convenio MARPOL para la prevención de la contaminación por hidrocarburos?","o":["Certificado Internacional de Prevención de la Contaminación Atmosférica (IAPP)","Certificado Internacional de Prevención de la Contaminación por Hidrocarburos (IOPP)","Certificado Internacional de Eficiencia Energética (IEEC)","Certificado Internacional de Prevención de la Contaminación por Basuras"],"c":1,"cat":"Convenio MARPOL"},{"p":"¿Qué certificado acredita que un buque cumple con las normas del Anexo II sobre sustancias nocivas líquidas?","o":["Certificado IOPP","Certificado de Prevención de Sustancias Nocivas Líquidas (NSP)","Certificado IAPP","Certificado IEEC"],"c":1,"cat":"Convenio MARPOL"},{"p":"¿Qué certificado acredita el cumplimiento del Anexo V del Convenio MARPOL sobre gestión de basuras?","o":["Certificado IAPP","Certificado IOPP","Certificado Internacional de Prevención de la Contaminación por Basuras","Certificado NSP"],"c":2,"cat":"Convenio MARPOL"},{"p":"¿Para qué buques es obligatorio el certificado de prevención de contaminación por basuras según MARPOL?","o":["Solo buques tanque","Todos los buques sin excepción","Buques de 100 toneladas o más o que transporten 15 personas o más","Solo buques de guerra"],"c":2,"cat":"Convenio MARPOL"},{"p":"¿Qué certificados están relacionados con el Anexo VI del Convenio MARPOL?","o":["IOPP y NSP","IEEC e IAPP","GB y NSP","IOPP y GB"],"c":1,"cat":"Convenio MARPOL"},{"p":"¿Cuál es la validez del Certificado Internacional de Prevención de la Contaminación Atmosférica (IAPP)?","o":["1 año","3 años","5 años","10 años"],"c":2,"cat":"Convenio MARPOL"},{"p":"¿Qué ocurre si un buque no mantiene válidos sus certificados MARPOL?","o":["Recibe una advertencia","Puede operar normalmente","No puede operar legalmente","Solo paga una multa pequeña"],"c":2,"cat":"Convenio MARPOL"},{"p":"¿Quién verifica el cumplimiento de MARPOL mediante inspecciones?","o":["El capitán del buque","Los Estados rectores del puerto","Las aseguradoras","Los pasajeros"],"c":1,"cat":"Convenio MARPOL"},{"p":"¿Qué tipo de sanciones se aplican por incumplimiento de MARPOL?","o":["Premios","Multas y restricciones","Ascensos","Descuentos"],"c":1,"cat":"Convenio MARPOL"},{"p":"¿Qué tecnología se utiliza para detectar descargas ilegales?","o":["Observación visual","Monitoreo satelital","Cartas náuticas","Radar simple"],"c":1,"cat":"Convenio MARPOL"},{"p":"¿Qué documento deben llevar los buques según el Anexo V?","o":["Manual de navegación","Plan de gestión de basuras","Certificado médico","Licencia de pesca"],"c":1,"cat":"Convenio MARPOL"},{"p":"¿Cuál es el propósito general del Convenio MARPOL en el transporte marítimo?","o":["Aumentar velocidad","Reducir contaminación marina","Incrementar comercio","Reducir costos"],"c":1,"cat":"Convenio MARPOL"},{"p":"¿Qué problema ambiental creciente se menciona en relación con MARPOL?","o":["Ruido submarino","Contaminación por plásticos","Calentamiento del casco","Corrientes marinas"],"c":1,"cat":"Convenio MARPOL"},{"p":"¿Qué ejemplo representa la contaminación por plásticos en los océanos?","o":["Triángulo de las Bermudas","Gran Mancha de Basura del Pacífico","Canal de Panamá","Mar Mediterráneo"],"c":1,"cat":"Convenio MARPOL"},{"p":"¿Qué combustibles alternativos se mencionan para reducir la contaminación?","o":["Carbón","Hidrógeno y amoníaco","Gasolina","Diésel"],"c":1,"cat":"Convenio MARPOL"},{"p":"¿Cuál es un reto importante en la aplicación de MARPOL?","o":["Falta de tecnología","Dificultad de implementación en algunos países","Exceso de normas","Falta de buques"],"c":1,"cat":"Convenio MARPOL"},{"p":"¿Qué es clave para mejorar la aplicación de MARPOL?","o":["Competencia entre países","Cooperación internacional","Reducción de inspecciones","Privatización"],"c":1,"cat":"Convenio MARPOL"},{"p":"¿Dónde fue adoptado el Convenio MARPOL?","o":["Nueva York","Londres","París","Roma"],"c":1,"cat":"Convenio MARPOL"},{"p":"¿Cómo se denomina oficialmente el convenio con el protocolo de 1978?","o":["MARPOL 78","MARPOL 73/78","MARPOL 83","MARPOL 92"],"c":1,"cat":"Convenio MARPOL"},{"p":"¿Qué ocurrió con el convenio original de 1973 tras el protocolo de 1978?","o":["Fue eliminado","Fue absorbido por el protocolo","Se duplicó","Se ignoró"],"c":1,"cat":"Convenio MARPOL"},{"p":"¿Qué regula el Anexo III en relación con las mercancías peligrosas?","o":["Velocidad","Empaquetado, etiquetado y documentación","Motores","Tripulación"],"c":1,"cat":"Convenio MARPOL"},{"p":"¿Qué exige el Anexo IV para el manejo de aguas sucias?","o":["Descarga libre","Tratamiento aprobado o distancias mínimas","Prohibición total","Uso de químicos"],"c":1,"cat":"Convenio MARPOL"},{"p":"¿Qué especifica el Anexo V además de prohibiciones?","o":["Velocidad del buque","Distancias y condiciones de descarga","Tipo de motor","Número de tripulación"],"c":1,"cat":"Convenio MARPOL"},{"p":"¿Qué tipo de límites establece el Anexo VI?","o":["Carga","Emisiones contaminantes","Velocidad","Ruta"],"c":1,"cat":"Convenio MARPOL"},{"p":"¿Quiénes participan en la implementación de MARPOL?","o":["Solo capitanes","Estados, organismos internacionales y empresas","Solo OMI","Solo puertos"],"c":1,"cat":"Convenio MARPOL"},{"p":"¿Qué tipo de formación reciben las tripulaciones en MARPOL?","o":["Combate","Prevención de contaminación","Vuelo","Construcción"],"c":1,"cat":"Convenio MARPOL"},{"p":"¿Qué acreditan los certificados MARPOL?","o":["Seguro del buque","Cumplimiento ambiental","Velocidad","Capacidad de carga"],"c":1,"cat":"Convenio MARPOL"},{"p":"¿Los certificados MARPOL son obligatorios?","o":["No","Solo algunos","Sí, son obligatorios","Opcionales"],"c":2,"cat":"Convenio MARPOL"},{"p":"¿Qué objetivo internacional se relaciona con la protección de los océanos?","o":["ODS 7","ODS 13","ODS 14 Vida submarina","ODS 15"],"c":2,"cat":"Convenio MARPOL"},{"p":"¿Qué busca reducir el Convenio MARPOL en relación con el cambio climático?","o":["Velocidad de buques","Emisiones de CO2 y contaminantes","Cantidad de carga","Número de puertos"],"c":1,"cat":"Convenio MARPOL"}];
+
+// ─── STATE ───
+let S={
+  screen:'menu', // menu | quiz | results
+  mode:'estudio', // estudio | examen | contrarreloj | fallos
+  cats: [...new Set(PREGUNTAS.map(q=>q.cat))],
+  selectedCats: new Set([...new Set(PREGUNTAS.map(q=>q.cat))]),
+  qty:20,
+  questions:[],
+  current:0,
+  answers:[],
+  correct:0,incorrect:0,
+  timerSec:15,timerLeft:0,timerInt:null,
+  startTime:0,totalTime:0,
+  showFails:false
+};
+
+// ─── FISHER-YATES SHUFFLE ───
+function shuffle(a){let arr=[...a];for(let i=arr.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr;}
+
+// ─── PREPARE QUESTION (shuffle options, track correct) ───
+function prepQ(q){
+  let opts=q.o.map((t,i)=>({t,orig:i}));
+  let shuffled=shuffle(opts);
+  return {...q, shuffled, correctIdx: shuffled.findIndex(o=>o.orig===q.c)};
+}
+
+// ─── BUILD QUESTION SET ───
+function buildSet(){
+  let pool=PREGUNTAS.filter(q=>S.selectedCats.has(q.cat));
+  // Survival mode: select 100 best (take evenly from all cats, prioritize key topics)
+  if(S.showFails){
+    let fails=JSON.parse(localStorage.getItem('fallos')||'[]');
+    if(!fails.length){alert('No hay fallos guardados aún. Completa un quiz primero.');return false;}
+    pool=PREGUNTAS.filter(q=>fails.includes(q.p));
+  }
+  let shuffledPool=shuffle(pool);
+  let n=S.qty==='todas'?shuffledPool.length:Math.min(parseInt(S.qty),shuffledPool.length);
+  S.questions=shuffledPool.slice(0,n).map(prepQ);
+  S.current=0;S.answers=[];S.correct=0;S.incorrect=0;
+  S.startTime=Date.now();
+  return true;
+}
+
+// ─── SURVIVAL: pick top 100 across categories ───
+function buildSurvival(){
+  // 25 per category, prioritize variety
+  let pool=[];
+  S.cats.forEach(cat=>{
+    let catQ=PREGUNTAS.filter(q=>q.cat===cat);
+    pool.push(...shuffle(catQ).slice(0,25));
+  });
+  pool=shuffle(pool).slice(0,100);
+  S.questions=pool.map(prepQ);
+  S.current=0;S.answers=[];S.correct=0;S.incorrect=0;
+  S.startTime=Date.now();
+}
+
+// ─── SAVE FAILS TO LOCALSTORAGE ───
+function saveFails(answers){
+  let fails=answers.filter(a=>!a.ok).map(a=>a.q.p);
+  localStorage.setItem('fallos',JSON.stringify(fails));
+}
+
+// ─── CONFETI ───
+function launchConfeti(){
+  const canvas=document.getElementById('confeti');
+  const ctx=canvas.getContext('2d');
+  canvas.width=window.innerWidth;canvas.height=window.innerHeight;
+  const colors=['#ffd700','#00c8ff','#00e676','#ffffff','#ff4757','#7c4dff'];
+  let parts=Array.from({length:180},()=>({
+    x:Math.random()*canvas.width,y:Math.random()*-200,
+    w:8+Math.random()*8,h:4+Math.random()*4,
+    r:Math.random()*Math.PI*2,dr:(Math.random()-.5)*.15,
+    vy:2+Math.random()*4,vx:(Math.random()-.5)*3,
+    color:colors[Math.floor(Math.random()*colors.length)],alpha:1
+  }));
+  let frame=0,max=220;
+  function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    parts.forEach(p=>{
+      p.y+=p.vy;p.x+=p.vx;p.r+=p.dr;
+      if(frame>max-60)p.alpha=Math.max(0,p.alpha-.02);
+      ctx.save();ctx.globalAlpha=p.alpha;ctx.translate(p.x,p.y);ctx.rotate(p.r);
+      ctx.fillStyle=p.color;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();
+    });
+    frame++;
+    if(frame<max)requestAnimationFrame(draw);else{ctx.clearRect(0,0,canvas.width,canvas.height);}
+  }
+  draw();
+}
+
+// ─── LETTERS ───
+const LETTERS=['A','B','C','D','E','F'];
+
+// ─── RENDER MENU ───
+function renderMenu(){
+  let hasFails=!!JSON.parse(localStorage.getItem('fallos')||'[]').length;
+  let totalQ=PREGUNTAS.length;
+  document.getElementById('app').innerHTML=`
+  <div class="fadeSlide">
+    <div class="brand">
+      <span class="brand-icon">⚓</span>
+      <h1>ORGANIZACIÓN MERCANTE</h1>
+      <p>Marina Mercante — Especialidad Puente | Colombia</p>
+    </div>
+    <div class="survival-badge">
+      <span class="icon">🎯</span>
+      <div>
+        <strong>MODO SUPERVIVENCIA DISPONIBLE</strong>
+        <p>100 preguntas de mayor relevancia para tu examen. ¡Ponlo a prueba!</p>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="stats-row">
+        <div class="stat-box"><div class="val">${totalQ}</div><div class="lbl">Preguntas totales</div></div>
+        <div class="stat-box"><div class="val">${S.cats.length}</div><div class="lbl">Categorías</div></div>
+        <div class="stat-box"><div class="val">${hasFails?JSON.parse(localStorage.getItem('fallos')||'[]').length:0}</div><div class="lbl">Fallos guardados</div></div>
+      </div>
+
+      <div class="sec-label">📚 Categorías</div>
+      <div class="chips" id="chips">
+        ${S.cats.map(c=>`<label class="chip ${S.selectedCats.has(c)?'active':''}">
+          <input type="checkbox" value="${c}" ${S.selectedCats.has(c)?'checked':''} onchange="toggleCat(this)">
+          ${c.length>30?c.substring(0,28)+'…':c}
+        </label>`).join('')}
+      </div>
+      <button class="btn-link" onclick="selectAll()">Seleccionar todas</button>
+      <div class="divider"></div>
+
+      <div class="sec-label">🎮 Modo de práctica</div>
+      <div class="mode-grid" id="modeGrid">
+        <button class="mode-btn ${S.mode==='estudio'?'active':''}" onclick="setMode('estudio',this)">
+          <span class="mode-icon">📖</span>
+          <span class="mode-name">Estudio</span>
+          <span class="mode-desc">Retroalimentación inmediata tras cada respuesta</span>
+        </button>
+        <button class="mode-btn ${S.mode==='examen'?'active':''}" onclick="setMode('examen',this)">
+          <span class="mode-icon">📋</span>
+          <span class="mode-name">Examen Simulado</span>
+          <span class="mode-desc">Sin feedback hasta el final</span>
+        </button>
+        <button class="mode-btn ${S.mode==='contrarreloj'?'active':''}" onclick="setMode('contrarreloj',this)">
+          <span class="mode-icon">⚡</span>
+          <span class="mode-name">Contrarreloj</span>
+          <span class="mode-desc">15 seg por pregunta — ¡No te quedes sin tiempo!</span>
+        </button>
+        <button class="mode-btn ${S.mode==='fallos'?'active':''}" onclick="setMode('fallos',this)" ${!hasFails?'style="opacity:.45"':''}>
+          <span class="mode-icon">🔁</span>
+          <span class="mode-name">Repaso de Fallos</span>
+          <span class="mode-desc">${hasFails?'Repasa preguntas que fallaste':'Completa un quiz primero'}</span>
+        </button>
+      </div>
+      <div class="divider"></div>
+
+      <div class="ctrl-row">
+        <div class="ctrl-group">
+          <label>Cantidad de preguntas</label>
+          <select id="qtySelect" onchange="S.qty=this.value">
+            <option value="10">10 preguntas</option>
+            <option value="20" selected>20 preguntas</option>
+            <option value="30">30 preguntas</option>
+            <option value="50">50 preguntas</option>
+            <option value="100">100 preguntas</option>
+            <option value="todas">Todas (${totalQ})</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn-start" onclick="startQuiz(false)">▶ INICIAR QUIZ</button>
+      <button class="btn-start" style="margin-top:8px;background:linear-gradient(135deg,#7c3f00,#b35900);border-color:var(--gold)" onclick="startQuiz(true)">🎯 MODO SUPERVIVENCIA — 100 PREGUNTAS CLAVE</button>
+    </div>
+  </div>`;
+}
+
+function toggleCat(el){
+  if(el.checked)S.selectedCats.add(el.value);else S.selectedCats.delete(el.value);
+  el.closest('.chip').classList.toggle('active',el.checked);
+}
+function selectAll(){
+  S.selectedCats=new Set(S.cats);
+  renderMenu();
+}
+function setMode(m,btn){
+  S.mode=m;
+  document.querySelectorAll('.mode-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function startQuiz(survival){
+  if(survival){
+    S.mode='examen';S.showFails=false;
+    buildSurvival();
+  } else {
+    S.showFails=(S.mode==='fallos');
+    if(!buildSet())return;
+  }
+  S.screen='quiz';
+  renderQuiz();
+}
+
+// ─── RENDER QUIZ ───
+function renderQuiz(){
+  let q=S.questions[S.current];
+  let total=S.questions.length;
+  let pct=Math.round((S.current/total)*100);
+  document.getElementById('app').innerHTML=`
+  <div class="fadeSlide">
+    <div class="quiz-header">
+      <span class="q-counter">Pregunta ${S.current+1} / ${total}</span>
+      <div class="q-scores">
+        <span class="cor">✓ ${S.correct}</span>
+        <span class="inc">✗ ${S.incorrect}</span>
+      </div>
+      <button class="btn-exit" onclick="exitConfirm()">✕ Salir</button>
+    </div>
+    <div class="progress-wrap"><div class="progress-bar" style="width:${pct}%"></div></div>
+    ${S.mode==='contrarreloj'?`<div class="timer-display" id="timerDisp">${S.timerSec}</div>`:''}
+    <div class="panel">
+      <div class="cat-tag">⚓ ${q.cat}</div>
+      <div class="q-text">${q.p}</div>
+      <div class="options" id="opts">
+        ${q.shuffled.map((o,i)=>`
+          <div class="opt" onclick="selectOpt(${i})" data-idx="${i}">
+            <div class="opt-letter">${LETTERS[i]}</div>
+            <div class="opt-text">${o.t}</div>
+          </div>`).join('')}
+      </div>
+      <div class="explanation" id="expl"></div>
+    </div>
+    <button class="btn-next" id="btnNext" onclick="nextQ()">SIGUIENTE →</button>
+  </div>`;
+  if(S.mode==='contrarreloj')startTimer();
+}
+
+function startTimer(){
+  S.timerLeft=S.timerSec;
+  const disp=document.getElementById('timerDisp');
+  S.timerInt=setInterval(()=>{
+    S.timerLeft--;
+    if(disp)disp.textContent=S.timerLeft;
+    if(S.timerLeft<=5&&disp)disp.classList.add('urgent');
+    if(S.timerLeft<=0){clearInterval(S.timerInt);timeOut();}
+  },1000);
+}
+function stopTimer(){clearInterval(S.timerInt);}
+function timeOut(){
+  // Mark as incorrect
+  let q=S.questions[S.current];
+  S.incorrect++;
+  S.answers.push({q,chosen:null,ok:false});
+  disableOpts();
+  // highlight correct
+  let opts=document.querySelectorAll('.opt');
+  if(opts[q.correctIdx])opts[q.correctIdx].classList.add('correct');
+  showNext();
+}
+
+function selectOpt(idx){
+  if(document.querySelector('.opt.disabled'))return;
+  stopTimer();
+  let q=S.questions[S.current];
+  let ok=(idx===q.correctIdx);
+  if(ok)S.correct++;else S.incorrect++;
+  S.answers.push({q,chosen:idx,ok});
+  disableOpts();
+  if(S.mode==='estudio'){
+    let opts=document.querySelectorAll('.opt');
+    opts[q.correctIdx].classList.add('correct');
+    if(!ok)opts[idx].classList.add('wrong');
+  }
+  showNext();
+}
+function disableOpts(){
+  document.querySelectorAll('.opt').forEach(o=>o.classList.add('disabled'));
+}
+function showNext(){
+  let btn=document.getElementById('btnNext');
+  if(btn){btn.classList.add('show');}
+}
+function nextQ(){
+  S.current++;
+  if(S.current>=S.questions.length){finishQuiz();return;}
+  renderQuiz();
+}
+function exitConfirm(){
+  if(confirm('¿Salir del quiz? Se perderá el progreso.')){
+    stopTimer();S.screen='menu';renderMenu();
+  }
+}
+
+// ─── FINISH QUIZ ───
+function finishQuiz(){
+  stopTimer();
+  S.totalTime=Math.round((Date.now()-S.startTime)/1000);
+  saveFails(S.answers);
+  let total=S.answers.length;
+  let cor=S.correct;
+  let score=Math.round((cor/total)*10*10)/10;
+  let pct=Math.round((cor/total)*100);
+  // Category breakdown
+  let catStats={};
+  S.answers.forEach(a=>{
+    let c=a.q.cat;
+    if(!catStats[c])catStats[c]={cor:0,tot:0};
+    catStats[c].tot++;
+    if(a.ok)catStats[c].cor++;
+  });
+  let msg='',emoji='',scoreColor='';
+  if(score>=9){msg='¡Sobresaliente! Dominas el tema.';emoji='🏆';scoreColor=S.gold='#ffd700';}
+  else if(score>=7){msg='¡Muy bien! Estás listo/a para el examen.';emoji='⭐';scoreColor='#00e676';}
+  else if(score>=5){msg='Aprobado, pero repasa los fallos.';emoji='⚓';scoreColor='#00c8ff';}
+  else if(score>=3){msg='Necesitas más práctica.';emoji='📚';scoreColor='#ff8800';}
+  else{msg='Vuelve a estudiar desde cero.';emoji='🔁';scoreColor='#ff4757';}
+  if(score>=7)setTimeout(launchConfeti,200);
+  let mins=Math.floor(S.totalTime/60),secs=S.totalTime%60;
+  let timeStr=`${mins}:${secs.toString().padStart(2,'0')}`;
+  let catHTML=Object.entries(catStats).map(([c,s])=>{
+    let p=Math.round((s.cor/s.tot)*100);
+    let col=p>=70?'var(--green)':p>=50?'var(--cyan)':'var(--red)';
+    return`<tr><td>${c}</td><td>${s.cor}/${s.tot}</td><td class="pct" style="color:${col}">${p}%</td></tr>`;
+  }).join('');
+  let reviewHTML=S.answers.map((a,i)=>{
+    let chosen=a.chosen!==null?a.q.shuffled[a.chosen].t:'(tiempo agotado)';
+    let correct=a.q.shuffled[a.q.correctIdx].t;
+    if(a.ok)return`<div class="review-item ok"><div class="review-q"><strong>${i+1}.</strong> ${a.q.p}</div><div class="review-ans"><span class="ok-txt">✓ ${chosen}</span></div></div>`;
+    return`<div class="review-item fail"><div class="review-q"><strong>${i+1}.</strong> ${a.q.p}</div><div class="review-ans"><span class="fail-txt">✗ Tu respuesta: ${chosen}</span><br><span class="ok-txt">✓ Correcta: ${correct}</span></div></div>`;
+  }).join('');
+  document.getElementById('app').innerHTML=`
+  <div class="fadeSlide">
+    <div class="panel" style="text-align:center">
+      <div style="font-size:3rem;margin-bottom:8px">${emoji}</div>
+      <div class="score-big" style="color:${scoreColor}">${score}</div>
+      <div style="font-size:.85rem;color:var(--text2);margin-top:4px">/ 10</div>
+      <div class="score-label" style="color:${scoreColor}">${msg}</div>
+    </div>
+    <div class="res-stats">
+      <div class="stat-box"><div class="val" style="color:var(--green)">${cor}</div><div class="lbl">Correctas</div></div>
+      <div class="stat-box"><div class="val" style="color:var(--red)">${total-cor}</div><div class="lbl">Incorrectas</div></div>
+      <div class="stat-box"><div class="val">${pct}%</div><div class="lbl">Acierto</div></div>
+      <div class="stat-box"><div class="val">${total}</div><div class="lbl">Respondidas</div></div>
+      <div class="stat-box"><div class="val">${timeStr}</div><div class="lbl">Tiempo</div></div>
+    </div>
+    ${catHTML?`<div class="panel"><div class="sec-label">📊 Desglose por categoría</div><table class="cat-table"><thead><tr><th>Categoría</th><th>Correctas</th><th>%</th></tr></thead><tbody>${catHTML}</tbody></table></div>`:''}
+    <div class="btn-row">
+      <button class="btn-secondary" onclick="repeatQuiz()">↺ Repetir</button>
+      <button class="btn-secondary" onclick="reviewFails()">🔁 Solo mis fallos</button>
+      <button class="btn-secondary danger" onclick="goMenu()">⌂ Menú</button>
+    </div>
+    <div class="panel" style="margin-top:16px">
+      <div class="sec-label">🔍 Revisión completa (${total} preguntas)</div>
+      <div id="reviewList">${reviewHTML}</div>
+    </div>
+  </div>`;
+}
+
+function repeatQuiz(){S.current=0;buildSet();S.screen='quiz';renderQuiz();}
+function reviewFails(){S.mode='fallos';S.showFails=true;S.screen='menu';renderMenu();}
+function goMenu(){S.screen='menu';renderMenu();}
+
+// ─── INIT ───
+renderMenu();
+console.log('Total preguntas cargadas:', PREGUNTAS.length);
+</script>
+</body>
+</html>
